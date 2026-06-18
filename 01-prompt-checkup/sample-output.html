@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>쿠 프롬프트 건강검진 &amp; 교본</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#141414;        /* 검정 — 본문/제목 */
+    --ink2:#4a4a4a;       /* 진한 회색(흐리지 않게) */
+    --line:#e7e7e7;
+    --bg:#ffffff;
+    --blue:#1858e0;  --blue-bg:#eef3fe;  --blue-bd:#cadcfb;
+    --orange:#f15a00; --orange-bg:#fff2e8; --orange-bd:#ffd2b0;
+  }
+  *{box-sizing:border-box}
+  html{font-family:'Inter',system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;-webkit-font-smoothing:antialiased}
+  body{margin:0;color:var(--ink);background:var(--bg);line-height:1.75;font-size:17px}
+  .mono{font-family:'JetBrains Mono',monospace}
+  .wrap{max-width:840px;margin:0 auto;padding:0 28px}
+  .display{letter-spacing:-.03em;line-height:1.05}
+
+  /* hero */
+  header{padding:96px 0 64px;border-bottom:3px solid var(--ink)}
+  .kicker{font-size:14px;font-weight:800;letter-spacing:.04em;color:var(--orange)}
+  header h1{font-size:60px;font-weight:900;margin:18px 0 22px;letter-spacing:-.035em}
+  header p{font-size:20px;color:var(--ink2);max-width:660px;margin:0;line-height:1.7}
+  .meta{margin-top:34px;display:flex;gap:10px;flex-wrap:wrap}
+  .pill{border:2px solid var(--ink);border-radius:999px;padding:7px 16px;font-size:14px;font-weight:700}
+  .pill.b{border-color:var(--blue);color:var(--blue)}
+  .pill.o{border-color:var(--orange);color:var(--orange)}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:20;background:#fff;border-bottom:2px solid var(--ink)}
+  nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:14px 28px}
+  nav a{flex:none;font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;padding:7px 13px;border-radius:8px;white-space:nowrap}
+  nav a:hover{background:var(--orange);color:#fff}
+
+  section{padding:76px 0 8px}
+  h2{font-size:15px;font-weight:800;letter-spacing:.02em;color:var(--orange);margin:0 0 10px}
+  .h2sub{font-size:38px;font-weight:900;margin:0 0 14px;letter-spacing:-.028em;line-height:1.1}
+  .lead{font-size:18px;color:var(--ink2);margin:0 0 34px;max-width:720px;line-height:1.7}
+
+  /* verdict */
+  .verdict{border:3px solid var(--ink);border-radius:20px;padding:40px 40px 36px}
+  .verdict .type{font-size:34px;font-weight:900;letter-spacing:-.02em;line-height:1.25}
+  .verdict .type em{font-style:normal;color:var(--orange)}
+  .verdict p{margin:20px 0 0;font-size:18px;color:var(--ink2);line-height:1.7}
+  .verdict b{color:var(--ink)}
+
+  /* tally bar */
+  .tally{display:flex;border-radius:14px;overflow:hidden;border:2px solid var(--ink);margin:6px 0 22px;height:62px}
+  .tally div{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:800;line-height:1.2}
+  .tally .big{font-size:22px}
+  .tally .sm{font-size:12px;font-weight:700;opacity:.95}
+  .tally .accept{background:var(--blue);flex:2}
+  .tally .friction{background:var(--orange);flex:3}
+  .tally .unknown{background:var(--ink);flex:6}
+
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:1fr 1fr}
+  @media(max-width:720px){.g2{grid-template-columns:1fr}header h1{font-size:42px}.h2sub{font-size:30px}}
+  .card{border:2px solid var(--line);border-radius:16px;padding:26px 28px;background:#fff}
+  .card h3{margin:0 0 8px;font-size:21px;font-weight:800}
+  .card p{margin:0;font-size:16px;color:var(--ink2);line-height:1.68}
+  .emoji{font-size:30px;line-height:1;margin-bottom:14px;display:block}
+
+  code.k{background:var(--ink);color:#fff;padding:2px 7px;border-radius:5px;font-size:14px;font-family:'JetBrains Mono',monospace}
+  .tools{margin-top:10px;font-size:13px;color:var(--ink2)}
+  .tools code{background:#f2f2f2;color:var(--ink2);padding:2px 6px;border-radius:5px;font-size:12.5px;font-family:'JetBrains Mono',monospace}
+
+  /* badges */
+  .bdg{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:3px 12px;vertical-align:middle}
+  .bdg.accept{background:var(--blue);color:#fff}
+  .bdg.friction{background:var(--orange);color:#fff}
+  .bdg.unknown{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+
+  /* chat */
+  .turn{margin:0 0 28px}
+  .tn{font-size:13px;font-weight:800;color:var(--ink);letter-spacing:.04em;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+  .bubble{border-radius:16px;padding:18px 22px;font-size:17px;line-height:1.62}
+  .me{background:var(--orange-bg);border:2px solid var(--orange-bd);margin-right:48px}
+  .ai{border:2px solid var(--line);margin-left:48px;margin-top:10px;color:var(--ink2);font-size:16px}
+  .who{font-size:12px;font-weight:800;letter-spacing:.04em;margin-bottom:7px;text-transform:uppercase}
+  .me .who{color:var(--orange)} .ai .who{color:var(--ink2)}
+  .me .txt{font-weight:700;white-space:pre-wrap;color:var(--ink)}
+  @media(max-width:720px){.me{margin-right:0}.ai{margin-left:14px}}
+  .ev{margin-top:10px;font-size:14px;font-weight:700;color:var(--blue)}
+  .ev.f{color:var(--orange)} .ev.u{color:var(--ink2)}
+
+  /* anatomy */
+  .anat{border:3px solid var(--ink);border-radius:20px;padding:34px}
+  .formula{font-size:24px;font-weight:800;line-height:2;text-align:center;margin:0 0 26px}
+  .tok{display:inline-block;border-radius:10px;padding:4px 14px;margin:4px;font-size:20px;font-weight:800}
+  .tok.v{background:var(--orange);color:#fff}
+  .tok.o{background:var(--blue);color:#fff}
+  .tok.c{background:var(--ink);color:#fff}
+  .tok.d{background:#fff;color:var(--orange);border:2px solid var(--orange)}
+  .tok.opt{background:#f2f2f2;color:var(--ink2);font-weight:700;font-size:15px}
+  .tok.s{font-size:14px;padding:2px 9px}
+  .anatrow{display:flex;align-items:center;gap:18px;padding:18px 0;border-top:2px solid var(--line)}
+  .anatrow .tg{flex:none;width:104px}
+  .anatrow .ds{flex:1;font-size:16px;color:var(--ink2)}
+  .anatrow .ds b{color:var(--ink)}
+  .anatrow .sc{flex:none;width:130px;display:flex;align-items:center;gap:10px}
+  .mini{width:72px;height:10px;background:#eee;border-radius:999px;overflow:hidden}
+  .mini i{display:block;height:100%}
+  .scn{font-size:16px;font-weight:800;width:38px;text-align:right}
+
+  /* pattern */
+  .pat{border:2px solid var(--line);border-radius:16px;padding:26px}
+  .pat .pid{font-size:12px;font-weight:800;color:var(--ink2);letter-spacing:.06em}
+  .pat h3{margin:6px 0 2px;font-size:23px;font-weight:900}
+  .pat .eng{font-size:14px;color:var(--blue);font-weight:800;margin-bottom:14px}
+  .pat .ex{background:var(--orange-bg);border:2px solid var(--orange-bd);border-radius:10px;padding:11px 14px;font-size:15px;font-weight:700;color:var(--orange);margin:10px 0}
+  .pat dl{margin:12px 0 0;font-size:15.5px}
+  .pat dt{font-weight:800;color:var(--ink);margin-top:12px;font-size:14px}
+  .pat dd{margin:3px 0 0;color:var(--ink2);line-height:1.6}
+  .pat dd b{color:var(--ink)}
+  .risk{display:flex;gap:5px;margin-top:16px;align-items:center}
+  .risk .lab{font-size:13px;font-weight:800;color:var(--ink);margin-right:6px}
+  .dot{width:13px;height:13px;border-radius:999px;background:#e2e2e2}
+  .dot.on{background:var(--orange)}
+
+  /* template */
+  .tpl{border:2px solid var(--ink);border-radius:16px;overflow:hidden}
+  .tpl .top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--ink);color:#fff}
+  .tpl .top .nm{font-size:16px;font-weight:800}
+  .tpl .top .tag{font-size:12px;color:#bbb;font-weight:700}
+  .tpl pre{margin:0;padding:20px 22px;color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:14.5px;line-height:1.85;white-space:pre-wrap;background:#fafafa}
+  .tpl pre .ph{color:var(--orange);font-weight:700}
+  .tpl pre .cm{color:#9a9a9a}
+  .tpl .eg{padding:15px 22px;border-top:2px solid var(--line);font-size:14.5px;color:var(--ink2)}
+  .tpl .eg b{color:var(--blue)}
+
+  /* principle */
+  .prin{display:flex;gap:18px;padding:20px 0;border-top:2px solid var(--line);align-items:flex-start}
+  .prin .n{flex:none;width:40px;height:40px;border-radius:10px;background:var(--ink);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .prin .bd{flex:1}
+  .prin .bd h4{margin:2px 0 5px;font-size:19px;font-weight:800}
+  .prin .bd p{margin:0;font-size:15.5px;color:var(--ink2);line-height:1.6}
+  .grade{flex:none;font-size:14px;font-weight:900;padding:5px 13px;border-radius:999px;margin-top:4px}
+  .grade.a{background:var(--blue);color:#fff}
+  .grade.b{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+  .grade.c{background:var(--orange);color:#fff}
+
+  .rewrite{border:2px solid var(--line);border-left:6px solid var(--orange);border-radius:12px;padding:18px 22px;margin:14px 0}
+  .rewrite .bad{font-size:16px;color:var(--orange);text-decoration:line-through}
+  .rewrite .arrow{color:var(--ink2);font-size:14px;margin:6px 0;font-weight:700}
+  .rewrite .good{font-size:18px;font-weight:800;color:var(--ink)}
+
+  .cheat{border:3px solid var(--ink);border-radius:20px;padding:44px 40px;text-align:center}
+  .cheat .big{font-size:30px;font-weight:900;line-height:1.7;letter-spacing:-.01em}
+  .cheat .big .tok{font-size:26px}
+
+  footer{padding:72px 0 90px;color:var(--ink2);font-size:15px}
+  .disc{border:2px dashed var(--ink);border-radius:14px;padding:20px 24px;font-size:15.5px;color:var(--ink2);line-height:1.7}
+  .disc b{color:var(--ink)}
+  .sign{margin-top:24px;font-weight:800;color:var(--ink)}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <div class="kicker">🍪 한입쿠키 부설 · 프롬프트 건강검진소</div>
+  <h1 class="display">쿠의 프롬프트<br>건강검진 &amp; 교본</h1>
+  <p>6/11 대화 한 판(13턴)을 떠서, 쿠가 어떻게 AI한테 말 거는지 진단하고 패턴에 이름을 붙였습니다. 채점은 <b>쿠의 명시적 반응이 있을 때만</b> — 침묵은 "판정 불가"로 정직하게 비웠어요.</p>
+  <div class="meta">
+    <span class="pill">표본 11턴</span>
+    <span class="pill b">명시 수용 2</span>
+    <span class="pill o">마찰 3</span>
+    <span class="pill">판정 불가 6</span>
+  </div>
+</div></header>
+
+<nav><div class="wrap">
+  <a href="#verdict">소견</a>
+  <a href="#method">채점법</a>
+  <a href="#anatomy">해부학</a>
+  <a href="#patterns">5패턴</a>
+  <a href="#anti">안티패턴</a>
+  <a href="#templates">템플릿</a>
+  <a href="#principles">7원칙</a>
+  <a href="#cheat">치트시트</a>
+  <a href="#log">대화 로그</a>
+</div></nav>
+
+<!-- VERDICT -->
+<section id="verdict"><div class="wrap">
+  <h2>최종 소견</h2>
+  <div class="h2sub">"한 줄 자객"형</div>
+  <div class="verdict">
+    <div class="type">🥷 <em>칼은 짧고, 급소만 친다</em></div>
+    <p>평균 54자, 거의 다 한 줄. 비결은 프롬프트가 길어서가 아니라 — <b>쿠가 미리 깔아둔 판(에이전트·메모리·레포 컨벤션·스타일 가이드)이 빈칸을 알아서 채워주기 때문</b>이에요. 짧게 말해도 통하게 환경을 세팅해 둔 사람.<br><br>다만 정직하게 말하면, <b>11턴 중 채점이 되는 건 5턴뿐</b>이었어요. 쿠가 "좋아"라고 했거나 행동(커밋)으로 받아들인 게 2턴, 마찰(되물음·빈턴·재전송)이 3턴, 나머지 6턴은 그냥 다음으로 넘어가서 좋았는지 알 수 없음. 그리고 그 마찰 3턴이 <b>전부 같은 원인</b> — 재료만 던지고 "무엇을·어디까지·끝은 뭔지"를 생략한 것.</p>
+  </div>
+</div></section>
+
+<!-- METHOD -->
+<section id="method"><div class="wrap">
+  <h2>채점법 (정직 버전)</h2>
+  <div class="h2sub">침묵은 점수로 안 셉니다</div>
+  <p class="lead">이전 버전은 "쿠가 안 고치고 넘어감 = 명중"으로 셌는데, 그건 <b>"만족"이 아니라 "반박 안 함"</b>일 뿐이고 내가 내 답을 채점하는 셈이라 편향이에요. 그래서 <b>쿠의 명시적 반응(승인·정정·재전송·행동)만</b> 증거로 인정하고, 침묵은 전부 "판정 불가"로 비웠습니다.</p>
+  <div class="tally">
+    <div class="accept"><span class="big">2</span><span class="sm">명시 수용</span></div>
+    <div class="friction"><span class="big">3</span><span class="sm">마찰</span></div>
+    <div class="unknown"><span class="big">6</span><span class="sm">판정 불가 (침묵)</span></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><span class="emoji">🔵</span><h3>명시 수용 · 2턴</h3><p><b>T02 페르소나</b> → 다음 턴 "ㅇㅇ 좋아"로 직접 승인. <b>T12 커밋푸시</b> → 누적 작업 전체를 커밋·푸시 = 받아들였다는 행동 증거.</p></div>
+    <div class="card"><span class="emoji">🟠</span><h3>마찰 · 3턴</h3><p><b>T05</b> 예시 4줄만 → 내가 되물음. <b>T06</b> 스샷 경로만 → 빈 턴. <b>T09→10</b> → 쿠가 스스로 고쳐 재전송. 모두 객관적 사건이라 증거가 확실.</p></div>
+    <div class="card" style="grid-column:1/-1"><span class="emoji">⚫</span><h3>판정 불가 · 6턴</h3><p>T01·T03·T04·T07·T08·T11 — 쿠가 정정도 칭찬도 없이 다음 작업으로 넘어간 턴들. 결과가 좋아서일 수도, 그냥 넘긴 걸 수도 있어 <b>증거가 없으면 점수도 없음.</b> 이게 표본 한 판의 한계이자, 더 정확히 하려면 당시 커밋·빌드 산출물을 실측해야 하는 이유.</p></div>
+  </div>
+</div></section>
+
+<!-- ANATOMY -->
+<section id="anatomy"><div class="wrap">
+  <h2>프롬프트 해부학</h2>
+  <div class="h2sub">완전한 지시 = 4조각</div>
+  <p class="lead">프롬프트가 통하느냐는 "길이"가 아니라 "조각이 다 있느냐"로 갈려요. 좋은 지시 하나는 보통 이 4조각으로 쪼개집니다. 쿠가 어느 칸을 늘 주고 어느 칸을 빼먹는지 점수로 박았어요.</p>
+  <div class="anat">
+    <div class="formula">
+      <span class="tok v">동사</span> + <span class="tok o">대상</span> + <span class="tok c">경계</span> + <span class="tok d">완료조건</span>
+      <span class="tok opt">+ 왜 · 역할</span>
+    </div>
+    <div class="anatrow">
+      <div class="tg"><span class="tok v s">동사</span></div>
+      <div class="ds"><b>무엇을 할지.</b> 고쳐 · 만들어 · 바꿔 · 평가해 · 찾아. 없으면 AI는 "보라는 건지 고치라는 건지"부터 추측한다.</div>
+      <div class="sc"><div class="mini"><i style="width:70%;background:var(--orange)"></i></div><span class="scn" style="color:var(--orange)">70</span></div>
+    </div>
+    <div class="anatrow">
+      <div class="tg"><span class="tok o s">대상</span></div>
+      <div class="ds"><b>무엇에.</b> 이 파일 · 이 4줄 · 스크린샷 · 페르소나. 쿠의 최강 영역 — 재료는 거의 항상 정확히 준다.</div>
+      <div class="sc"><div class="mini"><i style="width:95%;background:var(--blue)"></i></div><span class="scn" style="color:var(--blue)">95</span></div>
+    </div>
+    <div class="anatrow">
+      <div class="tg"><span class="tok c s">경계</span></div>
+      <div class="ds"><b>어디까지 · 어떻게.</b> "인라인 칩은 빼고 펜스만", "예나 톤으로". 추측 영역을 좁혀 리뷰 핑퐁을 없앤다.</div>
+      <div class="sc"><div class="mini"><i style="width:40%;background:var(--ink)"></i></div><span class="scn">40</span></div>
+    </div>
+    <div class="anatrow">
+      <div class="tg"><span class="tok d s">완료조건</span></div>
+      <div class="ds"><b>"끝났다"의 정의.</b> "빌드 통과까지", "결과 직접 확인 스텝 포함". 없으면 "이게 끝이야?" 턴이 한 번 더 돈다.</div>
+      <div class="sc"><div class="mini"><i style="width:35%;background:var(--orange)"></i></div><span class="scn" style="color:var(--orange)">35</span></div>
+    </div>
+    <p style="font-size:16px;margin:24px 0 0;color:var(--ink2)"><b style="color:var(--ink)">진단:</b> 쿠는 <span class="tok o s">대상</span> 95점인데 <span class="tok c s">경계</span>·<span class="tok d s">완료조건</span>이 30점대. 마찰 3턴이 정확히 이 두 칸의 공백에서 나왔어요. <b style="color:var(--ink)">재료는 늘 주니까, 동사 1개 + 완료조건 한 조각만 더 붙이면 마찰이 0으로 갑니다.</b></p>
+  </div>
+</div></section>
+
+<!-- PATTERNS -->
+<section id="patterns"><div class="wrap">
+  <h2>쿠의 프롬프트 DNA</h2>
+  <div class="h2sub">반복되는 5패턴</div>
+  <p class="lead">13판을 훑으면 쿠만의 말버릇이 보여요. 각 패턴에 이름을 붙이고 정식 용어와 매핑했습니다. 위험도 ●●● 클수록 "혼자 두면 사고나는" 패턴.</p>
+  <div class="grid g2">
+
+    <div class="pat">
+      <div class="pid">PATTERN 01</div>
+      <h3>🧑‍💼 역할 호출형</h3>
+      <div class="eng">Role Prompting / Delegation</div>
+      <div class="ex">"CDO야 이거 어떻게 해결할건지 reports 써봐"</div>
+      <dl>
+        <dt>왜 강한가</dt><dd>누가(관점) + 산출물(리포트)을 한 방에 고정. 같은 작업도 톤·깊이가 일관돼진다.</dd>
+        <dt>더 좋게</dt><dd>역할 + <b>산출물 형식</b>을 함께. "CDO야, 표로 된 before/after 포함해서".</dd>
+      </dl>
+      <div class="risk"><span class="lab">위험도</span><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div>
+    </div>
+
+    <div class="pat">
+      <div class="pid">PATTERN 02</div>
+      <h3>🤔 소크라테스형</h3>
+      <div class="eng">Collaborative validation</div>
+      <div class="ex">"~게 좋지 않을까", "이해함?"</div>
+      <dl>
+        <dt>왜 강한가</dt><dd>명령이 아니라 판단을 요구 → AI가 바로 실행 안 하고 맥락을 한 번 검증하고 들어간다.</dd>
+        <dt>리스크</dt><dd>"진짜 질문"인지 "돌려 말한 지시"인지 모호. → <b>"좋으면 바로 적용해줘"</b> 한 마디로 해소.</dd>
+      </dl>
+      <div class="risk"><span class="lab">위험도</span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span></div>
+    </div>
+
+    <div class="pat">
+      <div class="pid">PATTERN 03</div>
+      <h3>👉 지시어 의존형</h3>
+      <div class="eng">Deixis · 이거 · 여기 · 저</div>
+      <div class="ex">"이 부분", "여기", "저 code디자인 말고"</div>
+      <dl>
+        <dt>언제 안전</dt><dd>직전 턴 맥락이 강할 때 ("ㅇㅇ 좋아. 해당 내용 반영해봐").</dd>
+        <dt>언제 위험</dt><dd>재료만 덜렁 있을 때. 가리키는 대상이 2개↑면 엉뚱한 걸 잡는다. → 처음엔 <b>지시어 + 진짜 이름</b> 한 번.</dd>
+      </dl>
+      <div class="risk"><span class="lab">위험도</span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span></div>
+    </div>
+
+    <div class="pat">
+      <div class="pid">PATTERN 04</div>
+      <h3>🔁 보강 재전송형</h3>
+      <div class="eng">Iterative refinement</div>
+      <div class="ex">"블로그 스타일…" → (다시) "글 검수, 다양한 용도로"</div>
+      <dl>
+        <dt>왜 좋은가</dt><dd>완벽한 한 방을 안 노리고 빠르게 던지고 고침. 실전에선 더 빠를 때 많다. 좋은 습관.</dd>
+        <dt>더 좋게</dt><dd>1차에 <b>완료조건</b>만 있었어도 재전송 1턴을 아꼈을 케이스.</dd>
+      </dl>
+      <div class="risk"><span class="lab">위험도</span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span></div>
+    </div>
+
+    <div class="pat" style="grid-column:1/-1">
+      <div class="pid">PATTERN 05 · ⚠ 안티패턴 후보</div>
+      <h3>📦 재료 투척형</h3>
+      <div class="eng">Under-specified / Material dump</div>
+      <div class="ex">'/Users/…/스크린샷.png' &nbsp;·&nbsp; (예시 4줄만 붙여넣기)</div>
+      <dl>
+        <dt>무슨 일이 나나</dt><dd>재료만 오면 AI는 동사를 추측하다 멈추거나 되묻는다. 실제로 빈 턴 1회 + 되물음 1회 발생 — <b>마찰 3턴의 주범.</b></dd>
+        <dt>처방</dt><dd>재료는 그대로, <b>앞에 동사 하나만</b>. "이 스샷 봐 →"가 아니라 "이 스샷 이렇게 고쳐 →".</dd>
+      </dl>
+      <div class="risk"><span class="lab">위험도</span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span></div>
+    </div>
+
+  </div>
+</div></section>
+
+<!-- ANTI -->
+<section id="anti"><div class="wrap">
+  <h2>피하면 좋은 것</h2>
+  <div class="h2sub">안티패턴 3종 + 즉효 처방</div>
+  <div class="rewrite">
+    <div class="bad">'/Users/mac/Desktop/스크린샷 …png'  — 재료만</div>
+    <div class="arrow">↓ 동사 한 개</div>
+    <div class="good">이 스크린샷 봐. 프롬프트가 칩처럼 깨져 나오는데 코드블럭으로 고쳐줘.</div>
+  </div>
+  <div class="rewrite">
+    <div class="bad">(예시 4줄만 붙여넣기)  — 지시어 0개</div>
+    <div class="arrow">↓ 무엇을 할지</div>
+    <div class="good">이 4줄을 "리소스+스킬→산출물" 공식으로 바꿔줘.</div>
+  </div>
+  <div class="rewrite">
+    <div class="bad">복사 버튼 붙여줘  — 경계 없음</div>
+    <div class="arrow">↓ 경계 한 줄</div>
+    <div class="good">복사 버튼 붙여줘. 인라인 칩엔 빼고 펜스 코드블럭만.</div>
+  </div>
+</div></section>
+
+<!-- TEMPLATES -->
+<section id="templates"><div class="wrap">
+  <h2>실전 교본</h2>
+  <div class="h2sub">작업별 복붙 템플릿</div>
+  <p class="lead">쿠가 이 레포에서 반복하는 4가지 작업. <span style="color:var(--orange);font-weight:800">주황 칸</span>만 갈아끼우면 바로 쓰는 틀이에요. 전부 해부학 4조각 위에 얹혀 있습니다.</p>
+  <div class="grid" style="gap:20px">
+
+    <div class="tpl">
+      <div class="top"><span class="nm">① 콘텐츠 만들기</span><span class="tag">동사+대상+톤+공식+완료</span></div>
+<pre><span class="cm"># 무엇을 · 누구 톤 · 어떤 구조 · 완료 정의</span>
+<span class="ph">[한입쿠키 글 / 레시피]</span> 써줘.
+독자는 <span class="ph">예나(비개발자 마케터)</span>, 톤은 <span class="ph">한입쿠키 말투</span>로.
+구조는 <span class="ph">리소스+스킬→산출물 공식</span> 지켜주고,
+예시마다 <span class="ph">결과물이 뭔지 굵게</span> 보이게.
+끝나면 <span class="ph">빌드 돌려서 검증</span>하고 뭐 만들었는지 요약.</pre>
+      <div class="eg"><b>효과:</b> 톤·구조·완료를 미리 박아 "페르소나 안 맞아 / 결과가 안 보여" 재작업 턴이 사라짐.</div>
+    </div>
+
+    <div class="tpl">
+      <div class="top"><span class="nm">② 버그 · UI 고치기</span><span class="tag">증상+기대+건들지말것</span></div>
+<pre><span class="cm"># 증상(+스샷) · 기대 동작 · 건드리지 말 것</span>
+<span class="ph">[스샷/경로]</span> — 지금 <span class="ph">프롬프트가 인라인 칩으로 깨져</span> 나와.
+기대: <span class="ph">회색 박스 코드블럭</span>으로 떠야 함.
+<span class="ph">인라인 코드 칩 스타일</span>은 건드리지 말고,
+고친 뒤 <span class="ph">빌드 산출물(out/)</span>에서 실제로 그렇게 나오는지 확인.</pre>
+      <div class="eg"><b>핵심:</b> "건드리지 말 것"이 회귀버그를 막는다. 이 한 줄이 있었으면 T06 빈 턴이 없었음.</div>
+    </div>
+
+    <div class="tpl">
+      <div class="top"><span class="nm">③ 에이전트에 분석 위임</span><span class="tag">역할+산출형식+근거요구</span></div>
+<pre><span class="cm"># 누구 · 무슨 산출물 · 근거를 어떻게</span>
+<span class="ph">CDO</span>야, <span class="ph">한입쿠키 #11 스타일 불일치</span> 진단해줘.
+산출물은 <span class="ph">reports/cdo/ 아래 HTML 리포트</span>,
+<span class="ph">치명/주요</span>로 심각도 분류하고 각 항목에 <span class="ph">before/after</span> 스펙.
+<span class="ph">근거 파일 경로</span>를 같이 달아줘. 글 본문은 아직 건드리지 말고.</pre>
+      <div class="eg"><b>쿠가 이미 잘하는 영역.</b> "산출 형식 + 근거 요구"만 고정하면 에이전트 결과 편차가 거의 0.</div>
+    </div>
+
+    <div class="tpl">
+      <div class="top"><span class="nm">④ 제안형 (판단 맡기되 실행도)</span><span class="tag">소크라테스+실행권한</span></div>
+<pre><span class="cm"># 의견 묻되, OK면 바로 실행하라고 풀어주기</span>
+<span class="ph">code 타입엔 우상단에 복사 버튼</span> 있으면 좋지 않을까?
+<span class="ph">맞다고 보면 바로 적용</span>하고, 트레이드오프 있으면 먼저 말해줘.</pre>
+      <div class="eg"><b>패턴 02 업그레이드:</b> "좋지 않을까?"의 강점(맥락 검증)은 살리고, 답만 하고 멈추는 리스크는 "OK면 실행"으로 제거.</div>
+    </div>
+
+  </div>
+</div></section>
+
+<!-- PRINCIPLES -->
+<section id="principles"><div class="wrap">
+  <h2>범용 원칙</h2>
+  <div class="h2sub">어디서나 통하는 7가지</div>
+  <p class="lead">앤트로픽 프롬프트 엔지니어링 가이드의 핵심 기법 7개를 쿠의 실제 프롬프트에 매핑해 성적을 매겼어요. <span class="grade a" style="font-size:12px">A</span> 잘함 · <span class="grade b" style="font-size:12px">B</span> 보통 · <span class="grade c" style="font-size:12px">C</span> 보강.</p>
+  <div class="card" style="padding:8px 28px">
+    <div class="prin"><div class="n">1</div><div class="bd"><h4>명확하고 직접적으로</h4><p>군더더기 없이 핵심만. 간결함은 만점인데 가끔 "동사"가 빠져 직접성이 깨진다.</p></div><span class="grade b">B+</span></div>
+    <div class="prin"><div class="n">2</div><div class="bd"><h4>맥락·동기(왜)를 줘라</h4><p>"스타일 안맞잖아"처럼 why가 들어간 턴이 결과가 제일 좋았다. 근데 늘 주진 않음.</p></div><span class="grade b">B</span></div>
+    <div class="prin"><div class="n">3</div><div class="bd"><h4>예시를 보여줘라 (multishot)</h4><p>예시 대신 "공식"(리소스+스킬→산출물)으로 대체하는 영리한 변형. 출력 일관성에 효과적.</p></div><span class="grade a">A−</span></div>
+    <div class="prin"><div class="n">4</div><div class="bd"><h4>역할을 줘라</h4><p>CDO·CLO 호출 = 교과서적 role prompting. 쿠의 시그니처 강점. 거의 만점.</p></div><span class="grade a">A</span></div>
+    <div class="prin"><div class="n">5</div><div class="bd"><h4>출력 형식을 지정</h4><p>리포트는 "HTML로" 지정하는데, 코드·UI 작업은 형식·경계를 AI 추측에 맡김. 여기가 제일 새는 칸.</p></div><span class="grade c">C+</span></div>
+    <div class="prin"><div class="n">6</div><div class="bd"><h4>생각할 시간을 줘라 (CoT)</h4><p>"~게 좋지 않을까?" 제안형이 사실상 AI에게 판단·검증 단계를 강제한다. 우연히 잘 쓰는 중.</p></div><span class="grade a">A−</span></div>
+    <div class="prin"><div class="n">7</div><div class="bd"><h4>구분자·구조로 묶어라</h4><p>한 줄 작업엔 불필요하지만, 큰 작업(레시피 3종+검증)을 한 줄에 욱여넣을 때 단계 구분이 없어 재전송을 부른다.</p></div><span class="grade b">B−</span></div>
+  </div>
+</div></section>
+
+<!-- CHEAT -->
+<section id="cheat"><div class="wrap">
+  <h2>외워서 쓰는 한 줄</h2>
+  <div class="h2sub">쿠 전용 치트시트</div>
+  <div class="cheat">
+    <div class="big">
+      「 <span class="tok o">대상</span>을 <span class="tok v">동사</span>,<br>
+      <span class="tok c">경계</span>까지. 끝나면 <span class="tok d">완료 확인</span>. 」
+    </div>
+    <p style="margin:22px 0 0;font-size:17px;color:var(--ink2)">쿠는 <span class="tok o s">대상</span>을 늘 줘요. 나머지 셋 중 <b style="color:var(--ink)">최소 하나</b>만 더 붙이면 거의 모든 턴이 한 방에 끝납니다.<br>가장 가성비 큰 한 조각 → <span class="tok v s">동사</span> (빈 턴·되물음을 0으로).</p>
+  </div>
+</div></section>
+
+<!-- LOG -->
+<section id="log"><div class="wrap">
+  <h2>부록 · 날것 그대로</h2>
+  <div class="h2sub">대화 로그 11판</div>
+  <p class="lead">손 안 댄 쿠 원문 + 클로드 답변 요약. 라벨은 <b>쿠의 반응</b>으로만 매김 — <span class="bdg accept">수용</span> <span class="bdg friction">마찰</span> <span class="bdg unknown">판정 불가</span></p>
+
+  <div class="turn"><div class="tn">TURN 01 <span class="bdg unknown">판정 불가</span></div>
+    <div class="bubble me"><div class="who">쿠</div><div class="txt">지금 한입쿠키 스타일 안맞잖아. 이 부분 reports 좀 작성해봐 CDO야 이거 어떠헥 해결할건지.</div></div>
+    <div class="bubble ai"><div class="who">Claude</div>CDO 투입 → 진단 리포트. 이미지 0장·Hermes 7회 등 치명 2 + 주요 4, before/after 스펙. <span class="tools">tools: <code>Bash×2</code> <code>Agent</code></span></div>
+    <div class="ev u">증거: 다음 턴이 "Continue"·페르소나 질문 — 리포트 승인 신호 없음</div></div>
+
+  <div class="turn"><div class="tn">TURN 02 <span class="bdg accept">수용</span></div>
+    <div class="bubble me"><div class="who">쿠</div><div class="txt">우리 이거 읽는 고객 페르소나가 어떤 사람이지?</div></div>
+    <div class="bubble ai"><div class="who">Claude</div>CPO 문서 근거: 독자=Explorer, 대표 페르소나 "예나"(28~32 마케터·비개발자). 출처 경로 명시. <span class="tools">tools: <code>Bash×6</code></span></div>
+    <div class="ev">증거: 다음 턴 <b>"ㅇㅇ 좋아"</b> — 직접 승인</div></div>
+
+  <div class="turn"><div class="tn">TURN 03 <span class="bdg unknown">판정 불가</span></div>
+    <div class="bubble me"><div class="who">쿠</div><div class="txt">ㅇㅇ 좋아. 해당 내용도 반영해봐.</div></div>
+    <div class="bubble ai"><div class="who">Claude</div>리포트 해결안 반영. Hermes 7→0, 예시를 예나 페르소나로, 일러 5점, 내부 링크 2. 빌드 통과. <span class="tools">tools: <code>Write×3</code> <code>Edit</code> <code>Bash×8</code></span></div>
+    <div class="ev u">증거: 다음 턴 새 주제로 이동 — 반영 결과 승인 없음</div></div>
+
+  <div class="turn"><div class="tn">TURN 04 <span class="bdg unknown">판정 불가</span></div>
+    <div class="bubble me"><div class="who">쿠</div><div class="txt"># 블로그-스타일 스킬 &lt;- 여기 부분 슬라이드에 있는 스킬 예시 거의 그대로 가져오고 싶어. 어딘지 알아?</div></div>
+    <div class="bubble ai"><div class="who">Claude</div>슬라이드 내 예시 위치 찾아 반영. <span class="tools">tools: <code>Bash×2</code> <code>Read</code> <code>Edit</code></span></div>
+    <div class="ev u">증거: 후속 작업으로 자연 연결 — 별도 승인 없음</div></div>
+
+  <div class="turn"><div class="tn">TURN 05 <span class="bdg friction">마찰</span></div>
+    <div class="bubble me"><div class="who">쿠</div><div class="txt">"인스타 릴스 대본 쓸 때 우리 채널 구성"
+"블로그 글 쓸 때 구조와 말투"
+"신상품 등록할 때 상세페이지 문구 순서"
+"콘텐츠 발행 전에 꼭 확인할 체크리스트"</div></div>
+    <div class="bubble ai"><div class="who">Claude</div>지시어가 없어 "어떻게 손볼까요?" <b>되물음</b>. 이후 공식으로 교체. <span class="tools">tools: <code>AskUserQuestion</code> <code>Edit×3</code></span></div>
+    <div class="ev f">증거: 내가 되물음(AskUserQuestion) — 객관적 마찰</div></div>
+
+  <div class="turn"><div class="tn">TURN 06 <span class="bdg friction">마찰</span></div>
+    <div class="bubble me"><div class="who">쿠</div><div class="txt">'/Users/mac/Desktop/스크린샷 2026-06-11 오후 4.33.17.png'</div></div>
+    <div class="bubble ai"><div class="who">Claude</div>경로만 와서 의도 불명 → 사실상 <b>빈 턴</b>.</div>
+    <div class="ev f">증거: 다음 턴 쿠가 지시 붙여 재전송 — 빈 턴 확정</div></div>
+
+  <div class="turn"><div class="tn">TURN 07 <span class="bdg unknown">판정 불가</span></div>
+    <div class="bubble me"><div class="who">쿠</div><div class="txt">'…png' 이런 프롬프트는 저 code디자인 말고 ``` ```이렇게 감싸진 코드 블럭으로 가는게 좋지 않을까.</div></div>
+    <div class="bubble ai"><div class="who">Claude</div>마크다운 아님 → <b>렌더러 버그</b> 진단(react-markdown v10 <code class="k">node.parent</code> 미주입). 로직 교체+검증. <span class="tools">tools: <code>Read×2</code> <code>Bash×5</code> <code>Edit</code></span></div>
+    <div class="ev u">증거: 다음 턴 새 기능 요청으로 이동 — 명시 승인 없음</div></div>
+
+  <div class="turn"><div class="tn">TURN 08 <span class="bdg unknown">판정 불가</span></div>
+    <div class="bubble me"><div class="who">쿠</div><div class="txt">code 타입일때는 항상 우측 상단에 복사가 있으면 좋지 않을까.</div></div>
+    <div class="bubble ai"><div class="who">Claude</div><code class="k">BlockCode</code> 추가 — 펜스 블럭 우상단 복사 버튼+"복사됨 ✓", 인라인 칩 제외. <span class="tools">tools: <code>Edit×3</code> <code>Bash×4</code></span></div>
+    <div class="ev u">증거: 다음 작업으로 이동 — 명시 승인 없음</div></div>
+
+  <div class="turn"><div class="tn">TURN 09→10 <span class="bdg friction">마찰</span></div>
+    <div class="bubble me"><div class="who">쿠 (1차)</div><div class="txt">매일 아침 브리핑, 용어 노트 PDF 만들기, 블로그 스타일 이거 해보고 하자…</div></div>
+    <div class="bubble me" style="margin-top:10px"><div class="who">쿠 (2차·스스로 보강)</div><div class="txt">…작성된 글 검수 같은거 이거 실습해볼수 있도록 하자(다양한 용도로)…</div></div>
+    <div class="bubble ai"><div class="who">Claude</div>교정 의도 반영. CLO 투입 → 레시피 #07(25분, 용도 다른 3종, 결과 확인 스텝). <span class="tools">tools: <code>Agent</code> <code>Bash×2</code></span></div>
+    <div class="ev f">증거: 쿠가 스스로 고쳐 재전송 — 1차 부족 확정</div></div>
+
+  <div class="turn"><div class="tn">TURN 11 <span class="bdg unknown">판정 불가</span></div>
+    <div class="bubble me"><div class="who">쿠</div><div class="txt">역으로 레시피도 한입쿠키로 링크 걸어줘야지. 이해함?</div></div>
+    <div class="bubble ai"><div class="who">Claude</div>양방향 의도 캐치 → 레시피 4건에 역링크. "글 검수 노잼"이라며 "피드 사진 진단 스킬"로 교체 제안·반영. <span class="tools">tools: <code>Bash×10</code> <code>Edit×12</code></span></div>
+    <div class="ev u">증거: 다음 턴이 "커밋 푸시" — 개별 승인은 없고 묶음 수용으로 흡수</div></div>
+
+  <div class="turn"><div class="tn">TURN 12 <span class="bdg accept">수용</span></div>
+    <div class="bubble me"><div class="who">쿠</div><div class="txt">여기까지 커밋 푸시 해줘.</div></div>
+    <div class="bubble ai"><div class="who">Claude</div>커밋 2개 푸시. rebase 충돌 → 발행정보 살리고 카테고리만 재편. "push≠배포" 안내+명령어. <span class="tools">tools: <code>Bash×14</code> <code>Edit×2</code></span></div>
+    <div class="ev">증거: <b>누적 작업 전체를 커밋·푸시</b> — 롤백 없이 받아들인 행동 증거(단, 세부 품질까진 보증 안 됨)</div></div>
+
+</div></section>
+
+<footer><div class="wrap">
+  <div class="disc">⚠️ <b>재미용</b> 리포트. 점수·등급은 위트 한 스푼 들어간 추정치이고, 표본은 6/11 대화 한 판(11턴)이에요. "판정 불가" 6턴은 데이터가 없어 비운 것 — 더 정확히 하려면 6/12·6/17 대화를 교차검증하거나, 당시 커밋·빌드 산출물을 실측해야 합니다. 원칙 매핑은 앤트로픽 프롬프트 엔지니어링 가이드의 공개 기법을 쿠 데이터에 적용한 것.</div>
+  <div class="sign">🍪 한입쿠키 부설 프롬프트 건강검진소 · 검진일 2026-06-18 · 피검자: 쿠</div>
+</div></footer>
+
+</body>
+</html>
